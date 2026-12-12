@@ -1,0 +1,12 @@
+{
+  "prd": {
+    "local_path": "docs/PRD.md",
+    "document_id": "17EoAmzCLgOaRKeovJ2KLY5rxM7x_axoNMdKkDl7sFMs",
+    "url": "https://docs.google.com/document/d/17EoAmzCLgOaRKeovJ2KLY5rxM7x_axoNMdKkDl7sFMs/edit"
+  },
+  "erd": {
+    "local_path": "docs/ERD.md",
+    "document_id": "19tj-A-e6PUQu1lUb_Ru3REUdd53QQ7Fok62-b6T-BdU",
+    "url": "https://docs.google.com/document/d/19tj-A-e6PUQu1lUb_Ru3REUdd53QQ7Fok62-b6T-BdU/edit"
+  }
+}

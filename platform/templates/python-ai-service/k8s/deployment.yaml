@@ -1,0 +1,30 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: {{PROJECT_NAME}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{PROJECT_NAME}}
+  namespace: {{PROJECT_NAME}}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: {{PROJECT_NAME}}
+  template:
+    metadata:
+      labels:
+        app: {{PROJECT_NAME}}
+    spec:
+      containers:
+        - name: {{PROJECT_NAME}}
+          image: ghcr.io/soheil-ebadian/{{PROJECT_NAME}}:latest
+          env:
+            - name: LLM_MODEL_ALIAS
+              value: "{{PROJECT_NAME}}-default"
+            - name: LITELLM_BASE_URL
+              value: "http://litellm.platform.svc.cluster.local:4000/v1"
+          ports:
+            - containerPort: 8000

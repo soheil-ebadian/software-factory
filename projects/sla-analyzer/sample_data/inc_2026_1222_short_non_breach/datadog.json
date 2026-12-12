@@ -1,0 +1,27 @@
+{
+  "service": "session-cache-eu-central-1",
+  "region": "eu-central-1",
+  "dashboard_url": "https://app.datadoghq.com/dashboard/cvx-redis-eu-central-1",
+  "buckets": [
+    {"start_utc": "2026-12-22T09:05:00Z", "end_utc": "2026-12-22T09:10:00Z", "error_rate": 0.001, "p99_ms": 8, "request_count": 52000},
+    {"start_utc": "2026-12-22T09:10:00Z", "end_utc": "2026-12-22T09:15:00Z", "error_rate": 0.24, "p99_ms": 1850, "request_count": 48200},
+    {"start_utc": "2026-12-22T09:15:00Z", "end_utc": "2026-12-22T09:20:00Z", "error_rate": 0.31, "p99_ms": 2100, "request_count": 46500},
+    {"start_utc": "2026-12-22T09:20:00Z", "end_utc": "2026-12-22T09:25:00Z", "error_rate": 0.11, "p99_ms": 940, "request_count": 49100},
+    {"start_utc": "2026-12-22T09:25:00Z", "end_utc": "2026-12-22T09:30:00Z", "error_rate": 0.025, "p99_ms": 180, "request_count": 51200},
+    {"start_utc": "2026-12-22T09:30:00Z", "end_utc": "2026-12-22T09:35:00Z", "error_rate": 0.001, "p99_ms": 9, "request_count": 52400}
+  ],
+  "monitor_events": [
+    {
+      "timestamp_utc": "2026-12-22T09:10:40Z",
+      "monitor_name": "redis-session-errors-critical",
+      "status": "ALERT",
+      "message": "Managed Redis shard-02 error rate jumped to 24% in eu-central-1."
+    },
+    {
+      "timestamp_utc": "2026-12-22T09:28:00Z",
+      "monitor_name": "redis-session-errors-critical",
+      "status": "OK",
+      "message": "Managed Redis shard-02 recovered after automatic replica promotion."
+    }
+  ]
+}

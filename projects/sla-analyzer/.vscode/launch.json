@@ -1,0 +1,55 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Debug CLI: Scenario 1 (Vendor Breach 10% Credit)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "sla_analyzer.cli",
+      "args": [
+        "--incident-dir", "sample_data/inc_2026_1208",
+        "--out-dir", "output/inc_2026_1208"
+      ],
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}/src"
+      },
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Debug CLI: Scenario 2 (Customer Exclusion Blocks Credit)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "sla_analyzer.cli",
+      "args": [
+        "--incident-dir", "sample_data/inc_2026_1215_customer_exclusion",
+        "--out-dir", "output/inc_2026_1215_customer_exclusion"
+      ],
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}/src"
+      },
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Debug Golden AI Evals",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/evals/run_evals.py",
+      "args": ["--provider", "mock"],
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}/src"
+      },
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Debug All Unit Tests",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "unittest",
+      "args": ["discover", "-s", "tests", "-v"],
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}/src"
+      },
+      "console": "integratedTerminal"
+    }
+  ]
+}

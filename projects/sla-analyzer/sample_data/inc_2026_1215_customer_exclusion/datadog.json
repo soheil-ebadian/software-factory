@@ -1,0 +1,35 @@
+{
+  "service": "api-ingress-us-west-2",
+  "region": "us-west-2",
+  "dashboard_url": "https://app.datadoghq.com/dashboard/cvy-ingress-us-west-2",
+  "buckets": [
+    {"start_utc": "2026-12-15T18:55:00Z", "end_utc": "2026-12-15T19:00:00Z", "error_rate": 0.001, "p99_ms": 38, "request_count": 21000},
+    {"start_utc": "2026-12-15T19:00:00Z", "end_utc": "2026-12-15T19:05:00Z", "error_rate": 0.48, "p99_ms": 3100, "request_count": 19800},
+    {"start_utc": "2026-12-15T19:05:00Z", "end_utc": "2026-12-15T19:10:00Z", "error_rate": 0.74, "p99_ms": 5400, "request_count": 17500},
+    {"start_utc": "2026-12-15T19:10:00Z", "end_utc": "2026-12-15T19:15:00Z", "error_rate": 0.81, "p99_ms": 6200, "request_count": 16200},
+    {"start_utc": "2026-12-15T19:15:00Z", "end_utc": "2026-12-15T19:20:00Z", "error_rate": 0.79, "p99_ms": 6050, "request_count": 16100},
+    {"start_utc": "2026-12-15T19:20:00Z", "end_utc": "2026-12-15T19:25:00Z", "error_rate": 0.76, "p99_ms": 5800, "request_count": 16400},
+    {"start_utc": "2026-12-15T19:25:00Z", "end_utc": "2026-12-15T19:30:00Z", "error_rate": 0.75, "p99_ms": 5600, "request_count": 16500},
+    {"start_utc": "2026-12-15T19:30:00Z", "end_utc": "2026-12-15T19:35:00Z", "error_rate": 0.72, "p99_ms": 5100, "request_count": 16900},
+    {"start_utc": "2026-12-15T19:35:00Z", "end_utc": "2026-12-15T19:40:00Z", "error_rate": 0.68, "p99_ms": 4700, "request_count": 17100},
+    {"start_utc": "2026-12-15T19:40:00Z", "end_utc": "2026-12-15T19:45:00Z", "error_rate": 0.65, "p99_ms": 4400, "request_count": 17300},
+    {"start_utc": "2026-12-15T19:45:00Z", "end_utc": "2026-12-15T19:50:00Z", "error_rate": 0.59, "p99_ms": 3900, "request_count": 17800},
+    {"start_utc": "2026-12-15T19:50:00Z", "end_utc": "2026-12-15T19:55:00Z", "error_rate": 0.44, "p99_ms": 2600, "request_count": 18500},
+    {"start_utc": "2026-12-15T19:55:00Z", "end_utc": "2026-12-15T20:00:00Z", "error_rate": 0.14, "p99_ms": 920, "request_count": 19900},
+    {"start_utc": "2026-12-15T20:00:00Z", "end_utc": "2026-12-15T20:05:00Z", "error_rate": 0.002, "p99_ms": 41, "request_count": 21200}
+  ],
+  "monitor_events": [
+    {
+      "timestamp_utc": "2026-12-15T19:00:45Z",
+      "monitor_name": "ingress-502-critical",
+      "status": "ALERT",
+      "message": "HTTP 502 Bad Gateway rate surged to 48% on api-ingress-us-west-2."
+    },
+    {
+      "timestamp_utc": "2026-12-15T20:01:10Z",
+      "monitor_name": "ingress-502-critical",
+      "status": "OK",
+      "message": "HTTP 502 rate recovered to 0.2% after Terraform rollback."
+    }
+  ]
+}

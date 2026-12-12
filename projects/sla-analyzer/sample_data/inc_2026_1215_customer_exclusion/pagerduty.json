@@ -1,0 +1,26 @@
+{
+  "pagerduty_incident_id": "PD-995801",
+  "service": "API Ingress Production",
+  "urgency": "high",
+  "incident_url": "https://example.pagerduty.com/incidents/PD-995801",
+  "timeline": [
+    {
+      "type": "trigger",
+      "at": "2026-12-15T19:01:00Z",
+      "actor": "Datadog Integration",
+      "summary": "Triggered SEV-1: us-west-2 Ingress 502 error rate > 5%."
+    },
+    {
+      "type": "acknowledge",
+      "at": "2026-12-15T19:02:30Z",
+      "actor": "Alex Rivera (SRE On-Call)",
+      "summary": "Acknowledged SEV-1 and began investigating CloudVendorY load balancer."
+    },
+    {
+      "type": "resolve",
+      "at": "2026-12-15T20:04:00Z",
+      "actor": "Alex Rivera (SRE On-Call)",
+      "summary": "Resolved after reverting Terraform PR #4821 restored healthy backend targets."
+    }
+  ]
+}

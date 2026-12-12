@@ -1,0 +1,29 @@
+{
+  "sla_contract_id": "sla-cloudvendorx-pg-multiaz-2026",
+  "vendor_name": "CloudVendorX",
+  "service_name": "Managed Postgres (Multi-AZ)",
+  "monthly_uptime_target": 99.95,
+  "downtime_unit_minutes": 5,
+  "error_rate_threshold": 0.05,
+  "claim_window_days": 30,
+  "exclusions": [
+    "customer_misconfiguration",
+    "scheduled_maintenance",
+    "single_az_deployment",
+    "force_majeure"
+  ],
+  "credit_tiers": [
+    {
+      "max_uptime_pct": 99.95,
+      "credit_pct": 10.0
+    },
+    {
+      "max_uptime_pct": 99.0,
+      "credit_pct": 25.0
+    },
+    {
+      "max_uptime_pct": 95.0,
+      "credit_pct": 100.0
+    }
+  ]
+}

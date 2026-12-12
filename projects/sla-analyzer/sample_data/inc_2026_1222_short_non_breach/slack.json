@@ -1,0 +1,30 @@
+{
+  "channel": "#inc-2026-1222",
+  "workspace_url": "https://example.slack.com/archives/C08INC1222",
+  "messages": [
+    {
+      "ts": "1797930780.000100",
+      "user": "Lukas Weber",
+      "text": "Redis shard-02 in eu-central-1 is dropping connections. No recent deploys on our side; checking vendor dashboard.",
+      "permalink": "https://example.slack.com/archives/C08INC1222/p1797930780000100"
+    },
+    {
+      "ts": "1797931080.000200",
+      "user": "StatusBot",
+      "text": "CloudVendorX Status Update: Underlying compute host hardware fault detected for Managed Redis nodes in eu-central-1a; automatic replica failover in progress.",
+      "permalink": "https://example.slack.com/archives/C08INC1222/p1797931080000200"
+    },
+    {
+      "ts": "1797931560.000300",
+      "user": "Lukas Weber",
+      "text": "Automatic failover to eu-central-1b replica completed! Cache miss latency is stabilizing; no Zoom bridge needed since we're already recovering.",
+      "permalink": "https://example.slack.com/archives/C08INC1222/p1797931560000300"
+    },
+    {
+      "ts": "1797931920.000400",
+      "user": "Lukas Weber",
+      "text": "Error rate back at 0.1%. Closing PagerDuty. Total qualifying outage looks well under our 22.3-minute monthly SLA budget.",
+      "permalink": "https://example.slack.com/archives/C08INC1222/p1797931920000400"
+    }
+  ]
+}

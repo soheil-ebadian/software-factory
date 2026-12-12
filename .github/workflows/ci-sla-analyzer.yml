@@ -1,0 +1,36 @@
+name: CI — SLA Analyzer Tests & Golden AI Evals
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test-and-eval:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: [ "3.9", "3.11", "3.12" ]
+
+    steps:
+      - name: Checkout software-factory
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Run unit tests (projects/sla-analyzer)
+        env:
+          PYTHONPATH: projects/sla-analyzer/src
+        run: python -m unittest discover -s projects/sla-analyzer/tests -v
+
+      - name: Run Golden AI Evaluation Scorecard
+        env:
+          PYTHONPATH: projects/sla-analyzer/src
+        run: python projects/sla-analyzer/evals/run_evals.py --provider mock
+
+      - name: Verify Golden Path project scaffolder
+        run: python scripts/scaffold_project.py --name ci-smoke-app --dest-root /tmp/ci-projects

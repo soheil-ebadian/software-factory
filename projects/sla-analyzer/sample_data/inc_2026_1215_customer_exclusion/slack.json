@@ -1,0 +1,42 @@
+{
+  "channel": "#inc-2026-1215",
+  "workspace_url": "https://example.slack.com/archives/C08INC1215",
+  "messages": [
+    {
+      "ts": "1797361380.000100",
+      "user": "Alex Rivera",
+      "text": "Massive 502 Bad Gateway errors on us-west-2 ingress! Looks like CloudVendorY load balancer is dropping all backends.",
+      "permalink": "https://example.slack.com/archives/C08INC1215/p1797361380000100"
+    },
+    {
+      "ts": "1797361680.000200",
+      "user": "Samira Patel",
+      "text": "Opened P1 ticket #CVY-5521 with CloudVendorY support. Their status page is green so far.",
+      "permalink": "https://example.slack.com/archives/C08INC1215/p1797361680000200"
+    },
+    {
+      "ts": "1797362520.000300",
+      "user": "CloudVendorY Support Bot",
+      "text": "Ticket #CVY-5521 update: CloudVendorY control plane and load balancers in us-west-2 are 100% healthy. Your backend target group is failing health checks on /healthz-v2 (returning 404).",
+      "permalink": "https://example.slack.com/archives/C08INC1215/p1797362520000300"
+    },
+    {
+      "ts": "1797363900.000400",
+      "user": "Alex Rivera",
+      "text": "Found it!! Terraform PR #4821 merged at 18:58 UTC changed the target group healthcheck path from /healthz to /healthz-v2 by typo, causing customer misconfiguration and draining all healthy pods.",
+      "permalink": "https://example.slack.com/archives/C08INC1215/p1797363900000400"
+    },
+    {
+      "ts": "1797364680.000500",
+      "user": "Samira Patel",
+      "text": "Terraform rollback of PR #4821 applied! Targets are flipping back to healthy and 502s are collapsing.",
+      "permalink": "https://example.slack.com/archives/C08INC1215/p1797364680000500"
+    },
+    {
+      "ts": "1797365040.000600",
+      "user": "Alex Rivera",
+      "text": "All 502s gone (0.2% baseline). Closing PagerDuty. Note: this was our Terraform misconfiguration, NOT a CloudVendorY outage.",
+      "permalink": "https://example.slack.com/archives/C08INC1215/p1797365040000600"
+    }
+  ]
+}

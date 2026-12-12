@@ -1,0 +1,32 @@
+{
+  "pagerduty_incident_id": "PD-994120",
+  "service": "Checkout Postgres Production",
+  "urgency": "high",
+  "incident_url": "https://example.pagerduty.com/incidents/PD-994120",
+  "timeline": [
+    {
+      "type": "trigger",
+      "at": "2026-12-08T14:06:00Z",
+      "actor": "Datadog Integration",
+      "summary": "Triggered SEV-1: Checkout DB 5xx error rate critical in us-east-1."
+    },
+    {
+      "type": "acknowledge",
+      "at": "2026-12-08T14:08:15Z",
+      "actor": "Maya Chen (Primary On-Call)",
+      "summary": "Acknowledged page and opened #inc-2026-1208 war room."
+    },
+    {
+      "type": "escalate",
+      "at": "2026-12-08T14:11:00Z",
+      "actor": "Maya Chen (Primary On-Call)",
+      "summary": "Paged Database Engineering & Incident Commander; initiated Zoom SEV-1 bridge."
+    },
+    {
+      "type": "resolve",
+      "at": "2026-12-08T14:56:00Z",
+      "actor": "Maya Chen (Primary On-Call)",
+      "summary": "Resolved PagerDuty incident after traffic stabilized on standby in us-east-1c."
+    }
+  ]
+}

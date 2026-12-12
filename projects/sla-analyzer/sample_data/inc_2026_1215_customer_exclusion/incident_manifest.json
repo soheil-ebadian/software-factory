@@ -1,0 +1,28 @@
+{
+  "incident_id": "INC-2026-1215",
+  "title": "CloudVendorY Managed Ingress 502 Storm (Customer Terraform Misconfiguration)",
+  "vendor_name": "CloudVendorY",
+  "service_name": "Managed Kubernetes Ingress & LB",
+  "region": "us-west-2",
+  "sla_contract_file": "sla_contract.json",
+  "sources": {
+    "datadog": {
+      "file": "datadog.json"
+    },
+    "pagerduty": {
+      "file": "pagerduty.json"
+    },
+    "slack": {
+      "file": "slack.json"
+    },
+    "zoom": {
+      "file": "zoom_transcript.vtt",
+      "meeting_start_utc": "2026-12-15T19:10:00Z",
+      "meeting_title": "SEV-1 Bridge: us-west-2 Ingress 502 Storm"
+    },
+    "gdoc": {
+      "file": "incident_notes.md",
+      "doc_url": "https://docs.google.com/document/d/synthetic-inc-2026-1215-notes/edit"
+    }
+  }
+}

@@ -1,0 +1,118 @@
+{
+  "service": "checkout-db-primary",
+  "region": "us-east-1",
+  "dashboard_url": "https://app.datadoghq.com/dashboard/cvx-pg-us-east-1",
+  "buckets": [
+    {
+      "start_utc": "2026-12-08T13:55:00Z",
+      "end_utc": "2026-12-08T14:00:00Z",
+      "error_rate": 0.001,
+      "p99_ms": 42,
+      "request_count": 14800
+    },
+    {
+      "start_utc": "2026-12-08T14:00:00Z",
+      "end_utc": "2026-12-08T14:05:00Z",
+      "error_rate": 0.028,
+      "p99_ms": 620,
+      "request_count": 14950
+    },
+    {
+      "start_utc": "2026-12-08T14:05:00Z",
+      "end_utc": "2026-12-08T14:10:00Z",
+      "error_rate": 0.34,
+      "p99_ms": 4850,
+      "request_count": 13900
+    },
+    {
+      "start_utc": "2026-12-08T14:10:00Z",
+      "end_utc": "2026-12-08T14:15:00Z",
+      "error_rate": 0.68,
+      "p99_ms": 9400,
+      "request_count": 11200
+    },
+    {
+      "start_utc": "2026-12-08T14:15:00Z",
+      "end_utc": "2026-12-08T14:20:00Z",
+      "error_rate": 0.72,
+      "p99_ms": 10200,
+      "request_count": 10500
+    },
+    {
+      "start_utc": "2026-12-08T14:20:00Z",
+      "end_utc": "2026-12-08T14:25:00Z",
+      "error_rate": 0.65,
+      "p99_ms": 8900,
+      "request_count": 10800
+    },
+    {
+      "start_utc": "2026-12-08T14:25:00Z",
+      "end_utc": "2026-12-08T14:30:00Z",
+      "error_rate": 0.58,
+      "p99_ms": 7800,
+      "request_count": 11100
+    },
+    {
+      "start_utc": "2026-12-08T14:30:00Z",
+      "end_utc": "2026-12-08T14:35:00Z",
+      "error_rate": 0.41,
+      "p99_ms": 5900,
+      "request_count": 12400
+    },
+    {
+      "start_utc": "2026-12-08T14:35:00Z",
+      "end_utc": "2026-12-08T14:40:00Z",
+      "error_rate": 0.29,
+      "p99_ms": 4100,
+      "request_count": 13100
+    },
+    {
+      "start_utc": "2026-12-08T14:40:00Z",
+      "end_utc": "2026-12-08T14:45:00Z",
+      "error_rate": 0.18,
+      "p99_ms": 2300,
+      "request_count": 13800
+    },
+    {
+      "start_utc": "2026-12-08T14:45:00Z",
+      "end_utc": "2026-12-08T14:50:00Z",
+      "error_rate": 0.09,
+      "p99_ms": 1150,
+      "request_count": 14300
+    },
+    {
+      "start_utc": "2026-12-08T14:50:00Z",
+      "end_utc": "2026-12-08T14:55:00Z",
+      "error_rate": 0.022,
+      "p99_ms": 380,
+      "request_count": 14650
+    },
+    {
+      "start_utc": "2026-12-08T14:55:00Z",
+      "end_utc": "2026-12-08T15:00:00Z",
+      "error_rate": 0.002,
+      "p99_ms": 48,
+      "request_count": 14900
+    }
+  ],
+  "monitor_events": [
+    {
+      "timestamp_utc": "2026-12-08T14:03:12Z",
+      "monitor_name": "postgres-connection-errors-warn",
+      "status": "WARN",
+      "message": "Postgres connection timeout rate exceeded 2% in us-east-1b (observed 2.8%)."
+    },
+    {
+      "timestamp_utc": "2026-12-08T14:05:30Z",
+      "monitor_name": "checkout-db-5xx-critical",
+      "status": "ALERT",
+      "message": "Checkout DB error rate crossed 5% critical threshold (observed 34.0%). Triggering PagerDuty SEV-1."
+    },
+    {
+      "timestamp_utc": "2026-12-08T14:54:00Z",
+      "monitor_name": "checkout-db-5xx-critical",
+      "status": "OK",
+      "message": "Checkout DB error rate recovered below critical threshold (observed 2.2%, trending toward 0.2%)."
+    }
+  ]
+}

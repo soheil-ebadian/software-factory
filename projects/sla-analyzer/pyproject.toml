@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sla-incident-analyzer"
+version = "0.1.0"
+description = "Hybrid AI + deterministic cloud incident analyzer and vendor SLA viewpoint generator."
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = []
+
+[project.scripts]
+sla-analyzer = "sla_analyzer.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

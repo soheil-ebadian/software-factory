@@ -1,0 +1,54 @@
+{
+  "channel": "#inc-2026-1208",
+  "workspace_url": "https://example.slack.com/archives/C08INC1208",
+  "messages": [
+    {
+      "ts": "1796738950.000100",
+      "user": "Maya Chen",
+      "text": "Seeing massive Postgres connection timeouts in us-east-1b. Checkout API 5xx is spiking hard.",
+      "permalink": "https://example.slack.com/archives/C08INC1208/p1796738950000100"
+    },
+    {
+      "ts": "1796739105.000200",
+      "user": "Devon Park",
+      "text": "Wait — did our 13:55 deploy (release v2.14.3) break Postgres? We pushed right before alerts fired.",
+      "permalink": "https://example.slack.com/archives/C08INC1208/p1796739105000200"
+    },
+    {
+      "ts": "1796739260.000300",
+      "user": "Priya Nair",
+      "text": "Checking git diff for v2.14.3 now. Also filed P1 ticket #88412 with CloudVendorX support.",
+      "permalink": "https://example.slack.com/archives/C08INC1208/p1796739260000300"
+    },
+    {
+      "ts": "1796739425.000400",
+      "user": "Priya Nair",
+      "text": "Confirmed: release v2.14.3 ONLY changed checkout button CSS on the frontend CDN. Zero DB schema, query, or connection-pool changes. Definitely NOT our deploy.",
+      "permalink": "https://example.slack.com/archives/C08INC1208/p1796739425000400"
+    },
+    {
+      "ts": "1796739690.000500",
+      "user": "StatusBot",
+      "text": "CloudVendorX Status Update: Investigating elevated connection failures for Managed Postgres in us-east-1 (network partition in AZ us-east-1b).",
+      "permalink": "https://example.slack.com/archives/C08INC1208/p1796739690000500"
+    },
+    {
+      "ts": "1796740320.000600",
+      "user": "Maya Chen",
+      "text": "Update from CloudVendorX support on ticket #88412: automatic Multi-AZ failover stalled due to a control-plane lock bug. Their SREs are manually promoting our standby in us-east-1c.",
+      "permalink": "https://example.slack.com/archives/C08INC1208/p1796740320000600"
+    },
+    {
+      "ts": "1796741355.000700",
+      "user": "Devon Park",
+      "text": "Standby promoted in us-east-1c! Write traffic is succeeding and Datadog error rate is plunging.",
+      "permalink": "https://example.slack.com/archives/C08INC1208/p1796741355000700"
+    },
+    {
+      "ts": "1796741730.000800",
+      "user": "Maya Chen",
+      "text": "Checkout error rate back below 0.5% and p99 latency under 50ms. Resolving PagerDuty and capturing evidence for postmortem + SLA credit claim.",
+      "permalink": "https://example.slack.com/archives/C08INC1208/p1796741730000800"
+    }
+  ]
+}

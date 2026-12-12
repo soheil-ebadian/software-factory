@@ -1,0 +1,26 @@
+{
+  "pagerduty_incident_id": "PD-997102",
+  "service": "Session Cache EU",
+  "urgency": "high",
+  "incident_url": "https://example.pagerduty.com/incidents/PD-997102",
+  "timeline": [
+    {
+      "type": "trigger",
+      "at": "2026-12-22T09:11:00Z",
+      "actor": "Datadog Integration",
+      "summary": "Triggered SEV-2: eu-central-1 Managed Redis shard-02 connection errors."
+    },
+    {
+      "type": "acknowledge",
+      "at": "2026-12-22T09:12:30Z",
+      "actor": "Lukas Weber (EU On-Call)",
+      "summary": "Acknowledged alert; checking CloudVendorX Redis cluster status."
+    },
+    {
+      "type": "resolve",
+      "at": "2026-12-22T09:32:00Z",
+      "actor": "Lukas Weber (EU On-Call)",
+      "summary": "Resolved after replica automatically took over shard-02 traffic."
+    }
+  ]
+}

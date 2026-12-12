@@ -1,0 +1,82 @@
+"""Unit tests for live LLM adapters (offline via mocked HTTP) & provider factory."""
+
+import io
+import json
+import unittest
+from unittest.mock import patch
+
+from sla_analyzer.llm_client import (
+    GeminiLLMClient,
+    MockLLMClient,
+    OpenAILLMClient,
+    create_llm_client,
+)
+
+
+class _FakeHTTPResponse:
+    def __init__(self, payload: dict) -> None:
+        self._bytes = json.dumps(payload).encode("utf-8")
+
+    def read(self) -> bytes:
+        return self._bytes
+
+    def __enter__(self) -> "_FakeHTTPResponse":
+        return self
+
+    def __exit__(self, exc_type, exc, tb) -> None:
+        return None
+
+
+class TestLiveAdapters(unittest.TestCase):
+    def test_factory_returns_mock_by_default(self) -> None:
+        client = create_llm_client("mock")
+        self.assertIsInstance(client, MockLLMClient)
+
+    def test_factory_rejects_unknown_provider(self) -> None:
+        with self.assertRaises(ValueError):
+            create_llm_client("unknown-provider")
+
+    def test_missing_api_keys_fail_fast(self) -> None:
+        with patch.dict("os.environ", {}, clear=True):
+            with self.assertRaises(ValueError):
+                GeminiLLMClient()
+            with self.assertRaises(ValueError):
+                OpenAILLMClient()
+
+    def test_gemini_adapter_parses_structured_json(self) -> None:
+        expected = {"root_cause_summary": "AZ partition", "milestones": []}
+        fake_api_resp = {
+            "candidates": [
+                {"content": {"parts": [{"text": json.dumps(expected)}]}}
+            ]
+        }
+        with patch("urllib.request.urlopen", return_value=_FakeHTTPResponse(fake_api_resp)) as mock_open:
+            client = GeminiLLMClient(api_key="test-key", model="gemini-2.5-flash")
+            parsed = client.extract_incident_json("sys", "user")
+
+        self.assertEqual(parsed, expected)
+        req = mock_open.call_args[0][0]
+        sent = json.loads(req.data.decode("utf-8"))
+        self.assertEqual(sent["generationConfig"]["temperature"], 0.0)
+        self.assertEqual(sent["generationConfig"]["responseMimeType"], "application/json")
+
+    def test_openai_adapter_parses_structured_json(self) -> None:
+        expected = {"root_cause_summary": "AZ partition", "milestones": []}
+        fake_api_resp = {
+            "choices": [
+                {"message": {"content": json.dumps(expected)}}
+            ]
+        }
+        with patch("urllib.request.urlopen", return_value=_FakeHTTPResponse(fake_api_resp)) as mock_open:
+            client = OpenAILLMClient(api_key="test-key", model="gpt-4o-mini")
+            parsed = client.extract_incident_json("sys", "user")
+
+        self.assertEqual(parsed, expected)
+        req = mock_open.call_args[0][0]
+        sent = json.loads(req.data.decode("utf-8"))
+        self.assertEqual(sent["temperature"], 0.0)
+        self.assertEqual(sent["response_format"], {"type": "json_object"})
+
+
+if __name__ == "__main__":
+    unittest.main()

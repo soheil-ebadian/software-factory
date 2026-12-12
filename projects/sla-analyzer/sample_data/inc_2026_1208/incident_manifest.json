@@ -1,0 +1,28 @@
+{
+  "incident_id": "INC-2026-1208",
+  "title": "CloudVendorX Managed Postgres Regional Failover Outage (us-east-1)",
+  "vendor_name": "CloudVendorX",
+  "service_name": "Managed Postgres (Multi-AZ)",
+  "region": "us-east-1",
+  "sla_contract_file": "sla_contract.json",
+  "sources": {
+    "datadog": {
+      "file": "datadog.json"
+    },
+    "pagerduty": {
+      "file": "pagerduty.json"
+    },
+    "slack": {
+      "file": "slack.json"
+    },
+    "zoom": {
+      "file": "zoom_transcript.vtt",
+      "meeting_start_utc": "2026-12-08T14:12:00Z",
+      "meeting_title": "SEV-1 Bridge: Checkout DB Outage"
+    },
+    "gdoc": {
+      "file": "incident_notes.md",
+      "doc_url": "https://docs.google.com/document/d/synthetic-inc-2026-1208-notes/edit"
+    }
+  }
+}
