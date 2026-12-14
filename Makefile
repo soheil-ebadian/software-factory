@@ -1,6 +1,6 @@
 PYTHON ?= python3
 
-.PHONY: help test eval run-sla run-sla-all db-load db-analyze db-inspect serve-sla up-litellm down-litellm new-project clean
+.PHONY: help test eval run-sla run-sla-all db-load db-analyze db-inspect serve-sla serve-mcp up-litellm down-litellm new-project clean
 
 help:
 	@echo "Software Factory Commands:"
@@ -11,7 +11,8 @@ help:
 	@echo "  make db-load                  - Load all 3 mock outages into Hive-style lakehouse DB"
 	@echo "  make db-analyze               - Run SLA analysis FROM DB across all incidents + rollup"
 	@echo "  make db-inspect               - Print Hive partition directory tree"
-	@echo "  make serve-sla                - Start SLA Analyzer HTTP Service + Web UI on :8000"
+	@echo "  make serve-sla                - Start SLA Analyzer HTTP Service + Web UI + /mcp on :8000"
+	@echo "  make serve-mcp                - Start standalone MCP Server (Streamable HTTP) on :8080"
 	@echo "  make up-litellm               - Start LiteLLM Governance Proxy (:4000) + SLA Service (:8000) via Docker"
 	@echo "  make down-litellm             - Stop LiteLLM + SLA Service Docker Compose stack"
 	@echo "  make new-project NAME=my-app  - Scaffold a new project under projects/<NAME>/"
@@ -46,6 +47,10 @@ db-inspect:
 serve-sla:
 	PYTHONPATH=projects/sla-analyzer/src $(PYTHON) -m sla_analyzer.server \
 		--port 8000 --auto-seed
+
+serve-mcp:
+	PYTHONPATH=projects/sla-analyzer/src $(PYTHON) -m sla_analyzer.mcp_server \
+		--transport http --port 8080 --auto-seed
 
 up-litellm:
 	docker compose -f platform/litellm/docker-compose.yml up --build

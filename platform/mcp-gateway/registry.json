@@ -1,0 +1,28 @@
+{
+  "gateway_version": "1.0",
+  "description": "Centralized Software Factory MCP server registry for AI IDEs and LiteLLM MCP Gateway.",
+  "servers": [
+    {
+      "name": "sla-analyzer",
+      "project": "projects/sla-analyzer",
+      "transport": "streamable_http",
+      "k8s_endpoint": "http://sla-analyzer.sla-analyzer.svc.cluster.local:8000/mcp",
+      "local_endpoint": "http://localhost:8000/mcp",
+      "stdio_command": [
+        "python3",
+        "-m",
+        "sla_analyzer.mcp_server",
+        "--transport",
+        "stdio",
+        "--auto-seed"
+      ],
+      "tools": [
+        "list_incidents",
+        "query_incident_events",
+        "run_sla_analysis",
+        "get_viewpoint_report",
+        "get_monthly_sla_rollup"
+      ]
+    }
+  ]
+}

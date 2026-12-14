@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Any, Dict, Optional, Tuple
 from urllib.parse import parse_qs, urlparse
 
+from sla_analyzer.mcp_server import SLAMCPServer
 from sla_analyzer.service import SLAService
 
 
@@ -124,6 +125,13 @@ def dispatch_http_request(
             # POST /api/triggers/webhook
             if path == "/api/triggers/webhook":
                 return _json_response(HTTPStatus.OK, service.handle_webhook_trigger(body))
+
+            # POST /mcp — Streamable HTTP Model Context Protocol endpoint
+            if path == "/mcp":
+                mcp_resp = SLAMCPServer(service).handle_rpc(body)
+                if mcp_resp is None:
+                    return (int(HTTPStatus.NO_CONTENT), "application/json; charset=utf-8", b"")
+                return _json_response(HTTPStatus.OK, mcp_resp)
 
             return _json_response(HTTPStatus.NOT_FOUND, {"error": f"Unknown route: POST {path}"})
 

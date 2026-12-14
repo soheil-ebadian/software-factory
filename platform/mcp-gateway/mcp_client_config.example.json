@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "sla-analyzer": {
+      "command": "python3",
+      "args": [
+        "-m",
+        "sla_analyzer.mcp_server",
+        "--transport",
+        "stdio",
+        "--auto-seed"
+      ],
+      "env": {
+        "PYTHONPATH": "/path/to/software-factory/projects/sla-analyzer/src"
+      }
+    }
+  }
+}
