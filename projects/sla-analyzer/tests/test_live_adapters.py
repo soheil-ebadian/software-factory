@@ -7,6 +7,7 @@ from unittest.mock import patch
 
 from sla_analyzer.llm_client import (
     GeminiLLMClient,
+    LiteLLMClient,
     MockLLMClient,
     OpenAILLMClient,
     create_llm_client,
@@ -76,6 +77,30 @@ class TestLiveAdapters(unittest.TestCase):
         sent = json.loads(req.data.decode("utf-8"))
         self.assertEqual(sent["temperature"], 0.0)
         self.assertEqual(sent["response_format"], {"type": "json_object"})
+
+    def test_litellm_adapter_routes_alias_and_governance_headers(self) -> None:
+        expected = {"root_cause_summary": "AZ partition", "milestones": []}
+        fake_api_resp = {
+            "choices": [{"message": {"content": json.dumps(expected)}}]
+        }
+        env = {
+            "LITELLM_BASE_URL": "http://litellm.platform.svc:4000/v1",
+            "LITELLM_API_KEY": "vk-sla-budget-5usd",
+            "LLM_MODEL_ALIAS": "sla-deep-reason",
+        }
+        with patch.dict("os.environ", env, clear=True):
+            client = create_llm_client("litellm")
+            self.assertIsInstance(client, LiteLLMClient)
+            with patch("urllib.request.urlopen", return_value=_FakeHTTPResponse(fake_api_resp)) as mock_open:
+                parsed = client.extract_incident_json("sys", "user")
+
+        self.assertEqual(parsed, expected)
+        req = mock_open.call_args[0][0]
+        self.assertEqual(req.full_url, "http://litellm.platform.svc:4000/v1/chat/completions")
+        self.assertEqual(req.get_header("X-litellm-project"), "sla-analyzer")
+        self.assertEqual(req.get_header("X-litellm-stage"), "incident-extraction")
+        sent = json.loads(req.data.decode("utf-8"))
+        self.assertEqual(sent["model"], "sla-deep-reason")
 
 
 if __name__ == "__main__":

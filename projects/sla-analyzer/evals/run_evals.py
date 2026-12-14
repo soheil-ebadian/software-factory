@@ -157,7 +157,7 @@ def run_golden_evals(provider: str = "mock", model: str | None = None) -> List[E
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run golden AI evaluation suite.")
-    parser.add_argument("--provider", choices=["mock", "gemini", "openai"], default="mock")
+    parser.add_argument("--provider", choices=["mock", "litellm", "gemini", "openai"], default="mock")
     parser.add_argument("--model", type=str, default=None)
     args = parser.parse_args()
 

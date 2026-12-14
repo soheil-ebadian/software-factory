@@ -177,8 +177,15 @@
         <div class="actions">
           <select id="provider-select" title="LLM Provider">
             <option value="mock">Provider: mock (offline)</option>
-            <option value="gemini">Provider: gemini (live)</option>
-            <option value="openai">Provider: openai (live)</option>
+            <option value="litellm">Provider: litellm (governed proxy)</option>
+            <option value="gemini">Provider: gemini (direct)</option>
+            <option value="openai">Provider: openai (direct)</option>
+          </select>
+          <select id="alias-select" title="LiteLLM Model Alias">
+            <option value="">Alias: default</option>
+            <option value="sla-fast-extract">Alias: sla-fast-extract</option>
+            <option value="sla-deep-reason">Alias: sla-deep-reason</option>
+            <option value="sla-claude-reason">Alias: sla-claude-reason</option>
           </select>
           <button class="primary" onclick="runAnalysis()">Run SLA Analysis</button>
         </div>
@@ -364,11 +371,12 @@
     async function runAnalysis() {
       if (!selectedId) return;
       const provider = document.getElementById("provider-select").value;
-      document.getElementById("tab-content").innerHTML = `<pre class="report">Running analysis for ${selectedId} via provider=${provider}...</pre>`;
+      const model = document.getElementById("alias-select").value || null;
+      document.getElementById("tab-content").innerHTML = `<pre class="report">Running analysis for ${selectedId} via provider=${provider}${model ? ' (' + model + ')' : ''}...</pre>`;
       try {
         await api(`/api/incidents/${selectedId}/analyze`, {
           method: "POST",
-          body: JSON.stringify({ provider }),
+          body: JSON.stringify({ provider, model }),
         });
         await refreshHealth();
         await refreshIncidents();

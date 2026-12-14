@@ -1,0 +1,26 @@
+{
+  "governance_version": "1.0",
+  "description": "Declarative per-project LLM budget & rate-limit policy for software-factory.",
+  "projects": {
+    "sla-analyzer": {
+      "allowed_aliases": [
+        "sla-fast-extract",
+        "sla-deep-reason",
+        "sla-claude-reason"
+      ],
+      "monthly_budget_usd": 5.0,
+      "rpm_limit": 30,
+      "tpm_limit": 100000,
+      "require_zero_vendor_keys_in_app": true
+    },
+    "factory-template-default": {
+      "allowed_aliases": [
+        "factory-default"
+      ],
+      "monthly_budget_usd": 2.0,
+      "rpm_limit": 15,
+      "tpm_limit": 50000,
+      "require_zero_vendor_keys_in_app": true
+    }
+  }
+}

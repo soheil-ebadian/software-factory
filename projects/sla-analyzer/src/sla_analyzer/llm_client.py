@@ -715,6 +715,7 @@ class OpenAILLMClient:
         api_key: Optional[str] = None,
         model: str = "gpt-4o-mini",
         base_url: str = "https://api.openai.com/v1",
+        extra_headers: Optional[Dict[str, str]] = None,
     ) -> None:
         self.api_key = api_key or os.environ.get("OPENAI_API_KEY")
         if not self.api_key:
@@ -723,6 +724,7 @@ class OpenAILLMClient:
             )
         self.model = model
         self.base_url = base_url.rstrip("/")
+        self.extra_headers = dict(extra_headers or {})
 
     def extract_incident_json(self, system_prompt: str, user_prompt: str) -> Dict[str, Any]:
         url = f"{self.base_url}/chat/completions"
@@ -735,25 +737,61 @@ class OpenAILLMClient:
                 {"role": "user", "content": user_prompt},
             ],
         }
-        data = _post_json_with_retry(
-            url,
-            headers={
-                "Content-Type": "application/json",
-                "Authorization": f"Bearer {self.api_key}",
-            },
-            payload=payload,
-        )
+        headers = {
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {self.api_key}",
+            **self.extra_headers,
+        }
+        data = _post_json_with_retry(url, headers=headers, payload=payload)
         text = data["choices"][0]["message"]["content"]
         return json.loads(_strip_markdown_fences(text))
 
 
+class LiteLLMClient(OpenAILLMClient):
+    """Governed plug-and-play LLM adapter routing through platform/litellm Proxy.
+
+    Reads LITELLM_BASE_URL, LITELLM_API_KEY, and LLM_MODEL_ALIAS from the environment
+    so app containers never hold raw vendor master keys and models can be swapped
+    declaratively in platform/litellm/litellm-config.yaml.
+    """
+
+    def __init__(
+        self,
+        api_key: Optional[str] = None,
+        model: Optional[str] = None,
+        base_url: Optional[str] = None,
+        project_name: str = "sla-analyzer",
+        pipeline_stage: str = "incident-extraction",
+    ) -> None:
+        resolved_key = api_key or os.environ.get("LITELLM_API_KEY")
+        if not resolved_key:
+            raise ValueError(
+                "LiteLLMClient requires LITELLM_API_KEY environment variable or explicit api_key."
+            )
+        resolved_base = base_url or os.environ.get("LITELLM_BASE_URL", "http://localhost:4000/v1")
+        resolved_model = model or os.environ.get("LLM_MODEL_ALIAS", "sla-fast-extract")
+        super().__init__(
+            api_key=resolved_key,
+            model=resolved_model,
+            base_url=resolved_base,
+            extra_headers={
+                "x-litellm-project": project_name,
+                "x-litellm-stage": pipeline_stage,
+            },
+        )
+
+
 def create_llm_client(provider: str = "mock", model: Optional[str] = None) -> LLMClient:
-    """Factory returning the configured LLMClient adapter ('mock', 'gemini', or 'openai')."""
+    """Factory returning the configured LLMClient adapter ('mock', 'litellm', 'gemini', or 'openai')."""
     normalized = provider.strip().lower()
     if normalized == "mock":
         return MockLLMClient()
+    if normalized == "litellm":
+        return LiteLLMClient(model=model)
     if normalized == "gemini":
         return GeminiLLMClient(model=model or "gemini-2.5-flash")
     if normalized == "openai":
         return OpenAILLMClient(model=model or "gpt-4o-mini")
-    raise ValueError(f"Unsupported LLM provider '{provider}'. Choose from: mock, gemini, openai.")
+    raise ValueError(
+        f"Unsupported LLM provider '{provider}'. Choose from: mock, litellm, gemini, openai."
+    )

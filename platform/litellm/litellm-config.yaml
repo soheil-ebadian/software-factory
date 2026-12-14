@@ -1,0 +1,50 @@
+# LiteLLM Governance & Plug-and-Play Model Router (Step 4)
+#
+# Application code NEVER hardcodes vendor models (Gemini/GPT/Claude).
+# Instead, each stage of each project calls a logical alias below.
+# Swap any LLM for any project/stage in 1 line here — zero Python changes.
+
+model_list:
+  # === Product #1: projects/sla-analyzer ===
+  - model_name: sla-fast-extract
+    litellm_params:
+      model: gemini/gemini-2.5-flash
+      api_key: os.environ/GEMINI_API_KEY
+    model_info:
+      description: "Fast, large-context timeline & event extraction for sla-analyzer"
+
+  - model_name: sla-deep-reason
+    litellm_params:
+      model: openai/gpt-4o-mini
+      api_key: os.environ/OPENAI_API_KEY
+    model_info:
+      description: "Fallback / deeper SLA legal exclusion reasoning alias"
+
+  - model_name: sla-claude-reason
+    litellm_params:
+      model: anthropic/claude-sonnet-4-20250514
+      api_key: os.environ/ANTHROPIC_API_KEY
+    model_info:
+      description: "Optional Claude alias for plug-and-play A/B evaluation"
+
+  # === Reusable Default Alias for Future Projects (make new-project) ===
+  - model_name: factory-default
+    litellm_params:
+      model: gemini/gemini-2.5-flash
+      api_key: os.environ/GEMINI_API_KEY
+
+router_settings:
+  routing_strategy: simple-shuffle
+  num_retries: 2
+  timeout: 45
+  fallbacks:
+    - {"sla-fast-extract": ["sla-deep-reason"]}
+    - {"factory-default": ["sla-deep-reason"]}
+
+litellm_settings:
+  drop_params: true
+  set_verbose: false
+  request_timeout: 45
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY

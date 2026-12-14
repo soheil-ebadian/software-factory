@@ -1,0 +1,39 @@
+services:
+  litellm:
+    image: ghcr.io/berriai/litellm:main-stable
+    container_name: factory-litellm
+    ports:
+      - "4000:4000"
+    volumes:
+      - ./litellm-config.yaml:/app/config.yaml:ro
+    command: ["--config", "/app/config.yaml", "--port", "4000", "--host", "0.0.0.0"]
+    environment:
+      LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:-sk-factory-dev}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    networks:
+      - factory-net
+
+  sla-analyzer:
+    build:
+      context: ../../projects/sla-analyzer
+      dockerfile: Dockerfile
+    container_name: factory-sla-analyzer
+    ports:
+      - "8000:8000"
+    environment:
+      # App container NEVER receives raw GEMINI_API_KEY or OPENAI_API_KEY!
+      # All live LLM traffic routes through the LiteLLM Governance Proxy.
+      LITELLM_BASE_URL: http://litellm:4000/v1
+      LITELLM_API_KEY: ${LITELLM_API_KEY:-sk-factory-dev}
+      LLM_MODEL_ALIAS: ${LLM_MODEL_ALIAS:-sla-fast-extract}
+      SLA_PORT: "8000"
+    depends_on:
+      - litellm
+    networks:
+      - factory-net
+
+networks:
+  factory-net:
+    driver: bridge

@@ -66,12 +66,12 @@ def main() -> None:
     p_analyze.add_argument("--incident-id", required=True)
     p_analyze.add_argument("--lakehouse", type=Path, required=True)
     p_analyze.add_argument("--out-dir", type=Path, default=None)
-    p_analyze.add_argument("--provider", choices=["mock", "gemini", "openai"], default="mock")
+    p_analyze.add_argument("--provider", choices=["mock", "litellm", "gemini", "openai"], default="mock")
     p_analyze.add_argument("--model", type=str, default=None)
 
     p_all = sub.add_parser("analyze-all", help="Analyze every incident in the warehouse and print monthly rollup.")
     p_all.add_argument("--lakehouse", type=Path, required=True)
-    p_all.add_argument("--provider", choices=["mock", "gemini", "openai"], default="mock")
+    p_all.add_argument("--provider", choices=["mock", "litellm", "gemini", "openai"], default="mock")
     p_all.add_argument("--model", type=str, default=None)
 
     args = parser.parse_args()

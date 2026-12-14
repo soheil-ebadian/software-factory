@@ -107,7 +107,7 @@ def main() -> None:
     )
     parser.add_argument(
         "--provider",
-        choices=["mock", "gemini", "openai"],
+        choices=["mock", "litellm", "gemini", "openai"],
         default="mock",
         help="LLM provider adapter to use (default: mock for deterministic offline runs).",
     )
