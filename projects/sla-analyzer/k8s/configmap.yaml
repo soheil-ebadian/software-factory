@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: sla-analyzer-config
+  namespace: sla-analyzer
+data:
+  SLA_HOST: "0.0.0.0"
+  SLA_PORT: "8000"
+  SLA_LAKEHOUSE_DIR: "/app/lakehouse"
+  # All live LLM calls route exclusively through the shared platform LiteLLM proxy
+  LITELLM_BASE_URL: "http://litellm.platform.svc.cluster.local:4000/v1"
+  LLM_MODEL_ALIAS: "sla-fast-extract"

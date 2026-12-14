@@ -1,0 +1,50 @@
+name: Build & Push — sla-analyzer Container Image (GHCR)
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - "projects/sla-analyzer/**"
+      - ".github/workflows/build-push-sla.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12 for pre-build verification
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Gate image build on unit tests & Golden AI Evals
+        env:
+          PYTHONPATH: projects/sla-analyzer/src
+        run: |
+          python -m unittest discover -s projects/sla-analyzer/tests -v
+          python projects/sla-analyzer/evals/run_evals.py --provider mock
+
+      - name: Log in to GitHub Container Registry (GHCR)
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: projects/sla-analyzer
+          file: projects/sla-analyzer/Dockerfile
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository_owner }}/sla-analyzer:latest
+            ghcr.io/${{ github.repository_owner }}/sla-analyzer:${{ github.sha }}

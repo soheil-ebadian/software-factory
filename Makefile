@@ -1,11 +1,12 @@
 PYTHON ?= python3
 
-.PHONY: help test eval run-sla run-sla-all db-load db-analyze db-inspect serve-sla serve-mcp up-litellm down-litellm new-project clean
+.PHONY: help test eval validate-k8s run-sla run-sla-all db-load db-analyze db-inspect serve-sla serve-mcp up-litellm down-litellm new-project clean
 
 help:
 	@echo "Software Factory Commands:"
 	@echo "  make test                     - Run unit tests for sla-analyzer"
 	@echo "  make eval                     - Run Golden AI Evaluation Scorecard (mock)"
+	@echo "  make validate-k8s             - Validate all K8s manifests & LiteLLM governance guardrails"
 	@echo "  make run-sla                  - Run sla-analyzer on Scenario 1 (INC-2026-1208)"
 	@echo "  make run-sla-all              - Run sla-analyzer across all 3 mock scenarios"
 	@echo "  make db-load                  - Load all 3 mock outages into Hive-style lakehouse DB"
@@ -23,6 +24,9 @@ test:
 
 eval:
 	PYTHONPATH=projects/sla-analyzer/src $(PYTHON) projects/sla-analyzer/evals/run_evals.py --provider mock
+
+validate-k8s:
+	$(PYTHON) scripts/validate_k8s.py
 
 run-sla:
 	PYTHONPATH=projects/sla-analyzer/src $(PYTHON) -m sla_analyzer.cli \

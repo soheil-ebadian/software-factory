@@ -39,5 +39,8 @@ jobs:
           python -m sla_analyzer.db_cli load --sample-root projects/sla-analyzer/sample_data --lakehouse /tmp/ci-lakehouse
           python -m sla_analyzer.db_cli analyze-all --lakehouse /tmp/ci-lakehouse
 
+      - name: Validate Kubernetes manifests & AI governance rules
+        run: python scripts/validate_k8s.py
+
       - name: Verify Golden Path project scaffolder
         run: python scripts/scaffold_project.py --name ci-smoke-app --dest-root /tmp/ci-projects

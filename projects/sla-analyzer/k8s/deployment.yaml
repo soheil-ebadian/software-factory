@@ -1,0 +1,67 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sla-analyzer
+  namespace: sla-analyzer
+  labels:
+    app: sla-analyzer
+    app.kubernetes.io/part-of: software-factory
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: sla-analyzer
+  template:
+    metadata:
+      labels:
+        app: sla-analyzer
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        fsGroup: 1000
+      containers:
+        - name: sla-analyzer
+          image: ghcr.io/soheil-ebadian/sla-analyzer:latest
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: sla-analyzer-config
+          env:
+            # Scoped LiteLLM virtual key ONLY — zero raw Gemini/OpenAI master keys in app pod
+            - name: LITELLM_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: sla-analyzer-litellm-key
+                  key: api-key
+                  optional: true
+          volumeMounts:
+            - name: lakehouse
+              mountPath: /app/lakehouse
+          securityContext:
+            allowPrivilegeEscalation: false
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 15
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+      volumes:
+        - name: lakehouse
+          persistentVolumeClaim:
+            claimName: sla-lakehouse-pvc

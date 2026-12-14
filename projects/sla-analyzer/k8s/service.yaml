@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: sla-analyzer
+  namespace: sla-analyzer
+  labels:
+    app: sla-analyzer
+spec:
+  type: ClusterIP
+  selector:
+    app: sla-analyzer
+  ports:
+    - name: http
+      port: 8000
+      targetPort: 8000
