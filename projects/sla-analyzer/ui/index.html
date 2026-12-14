@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SLA Incident Analyzer — Software Factory Console</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-2: #0b1220;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --green: #10b981;
+      --red: #ef4444;
+      --amber: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 22px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand h1 { margin: 0; font-size: 17px; }
+    .brand p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    button, select {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 7px 12px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    button.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    button.primary:hover { background: var(--primary-hover); }
+    button:hover { border-color: #64748b; }
+    .pill {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+      display: inline-block;
+    }
+    .pill-green { background: rgba(16, 185, 129, 0.18); color: #34d399; }
+    .pill-red { background: rgba(239, 68, 68, 0.18); color: #f87171; }
+    .pill-amber { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
+    .pill-muted { background: rgba(148, 163, 184, 0.16); color: var(--muted); }
+    .layout {
+      display: grid;
+      grid-template-columns: 310px 1fr;
+      gap: 16px;
+      padding: 16px 22px;
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+    @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .section-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin: 0 0 10px;
+      font-weight: 700;
+    }
+    .inc-item {
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+    .inc-item.active { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); }
+    .inc-item .top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .inc-item .id { font-weight: 700; font-size: 13px; }
+    .inc-item .meta { font-size: 11px; color: var(--muted); margin-top: 4px; }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin: 12px 0;
+    }
+    .kpi {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+    }
+    .kpi .label { font-size: 11px; color: var(--muted); }
+    .kpi .val { font-size: 18px; font-weight: 700; margin-top: 2px; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 12px; }
+    .tab.active { background: var(--primary); border-color: var(--primary); font-weight: 600; }
+    pre.report {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      white-space: pre-wrap;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      max-height: 520px;
+      overflow-y: auto;
+      margin: 0;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; font-size: 11px; text-transform: uppercase; }
+    .status-bar { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>SLA Incident Analyzer — Service Console</h1>
+      <p>Hive-Style Lakehouse &middot; Deterministic SLA Engine &middot; Citation-Verified AI Viewpoints</p>
+    </div>
+    <div class="actions">
+      <span id="health-pill" class="pill pill-muted">Checking /health...</span>
+      <button onclick="seedSampleData()">Load Sample Data into Hive DB</button>
+      <button onclick="simulateWebhook()">Simulate PagerDuty Webhook</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <!-- Left Sidebar: Hive DB Incidents + Rollup -->
+    <div style="display:flex; flex-direction:column; gap:14px;">
+      <div class="card">
+        <div class="section-title">Incidents in Hive Warehouse</div>
+        <div id="incident-list">Loading...</div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">Monthly Hive Rollup (2026-12)</div>
+        <div id="rollup-box" style="font-size:12px; color:var(--muted);">No evaluations yet.</div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">Recent Webhook Triggers</div>
+        <div id="trigger-log" style="font-size:12px; color:var(--muted);">No webhook triggers fired yet.</div>
+      </div>
+    </div>
+
+    <!-- Main Panel -->
+    <div class="card">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+        <div>
+          <h2 id="inc-title" style="margin:0; font-size:17px;">Select an incident</h2>
+          <div id="inc-subtitle" class="status-bar">Choose an incident on the left or click "Load Sample Data".</div>
+        </div>
+        <div class="actions">
+          <select id="provider-select" title="LLM Provider">
+            <option value="mock">Provider: mock (offline)</option>
+            <option value="gemini">Provider: gemini (live)</option>
+            <option value="openai">Provider: openai (live)</option>
+          </select>
+          <button class="primary" onclick="runAnalysis()">Run SLA Analysis</button>
+        </div>
+      </div>
+
+      <div class="kpis" id="kpi-grid"></div>
+
+      <div class="tabs">
+        <button class="tab active" data-tab="vendor_claim" onclick="switchTab('vendor_claim')">Vendor SLA Claim</button>
+        <button class="tab" data-tab="executive" onclick="switchTab('executive')">Executive Brief</button>
+        <button class="tab" data-tab="engineering" onclick="switchTab('engineering')">Engineering Postmortem</button>
+        <button class="tab" data-tab="events" onclick="switchTab('events')">Hive Events Explorer</button>
+      </div>
+
+      <div id="tab-content">
+        <pre class="report" id="report-box">Select an incident and click "Run SLA Analysis" to view grounded reports.</pre>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let incidents = [];
+    let selectedId = null;
+    let activeTab = "vendor_claim";
+
+    async function api(path, options = {}) {
+      const resp = await fetch(path, {
+        headers: { "Content-Type": "application/json" },
+        ...options,
+      });
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data.error || resp.statusText);
+      return data;
+    }
+
+    function badgeFor(inc) {
+      if (inc.credit_pct_eligible === null || inc.credit_pct_eligible === undefined) {
+        return '<span class="pill pill-muted">Not Analyzed</span>';
+      }
+      if (inc.exclusions_blocking) {
+        return '<span class="pill pill-red">Blocked (0%)</span>';
+      }
+      if (inc.sla_breached) {
+        return `<span class="pill pill-green">${inc.credit_pct_eligible.toFixed(1)}% Credit</span>`;
+      }
+      return '<span class="pill pill-amber">Within SLA</span>';
+    }
+
+    async function refreshHealth() {
+      try {
+        const h = await api("/health");
+        const pill = document.getElementById("health-pill");
+        pill.className = "pill pill-green";
+        pill.textContent = `HEALTHY · ${h.incidents_loaded} incidents`;
+      } catch (e) {
+        const pill = document.getElementById("health-pill");
+        pill.className = "pill pill-red";
+        pill.textContent = "UNHEALTHY";
+      }
+    }
+
+    async function refreshIncidents() {
+      const data = await api("/api/incidents");
+      incidents = data.incidents;
+      const box = document.getElementById("incident-list");
+      if (!incidents.length) {
+        box.innerHTML = '<div style="font-size:12px; color:var(--muted);">Warehouse empty. Click "Load Sample Data into Hive DB".</div>';
+        return;
+      }
+      box.innerHTML = incidents.map(inc => `
+        <div class="inc-item ${inc.incident_id === selectedId ? 'active' : ''}" onclick="selectIncident('${inc.incident_id}')">
+          <div class="top">
+            <span class="id">${inc.incident_id}</span>
+            ${badgeFor(inc)}
+          </div>
+          <div class="meta">${inc.vendor_name} &middot; ${inc.service_name} (${inc.region})</div>
+          <div class="meta">Partition: year=${inc.event_year}/month=${String(inc.event_month).padStart(2,'0')} &middot; ${inc.event_count} events</div>
+        </div>
+      `).join("");
+
+      if (!selectedId && incidents.length) {
+        selectIncident(incidents[0].incident_id);
+      } else if (selectedId) {
+        renderKPIs();
+      }
+    }
+
+    async function refreshRollup() {
+      const data = await api("/api/rollup/2026/12");
+      const box = document.getElementById("rollup-box");
+      if (!data.rows.length) {
+        box.textContent = "No 2026-12 incidents loaded yet.";
+        return;
+      }
+      box.innerHTML = `<table>
+        <thead><tr><th>Service</th><th>Qual.</th><th>Credit</th></tr></thead>
+        <tbody>
+          ${data.rows.map(r => `<tr>
+            <td>${r.vendor_name}<br/><span style="color:var(--muted)">${r.service_name}</span></td>
+            <td>${r.total_qualifying_minutes}m</td>
+            <td><strong>${r.max_credit_pct_eligible.toFixed(1)}%</strong></td>
+          </tr>`).join("")}
+        </tbody>
+      </table>`;
+    }
+
+    async function refreshTriggers() {
+      const data = await api("/api/triggers");
+      const box = document.getElementById("trigger-log");
+      if (!data.triggers.length) {
+        box.textContent = "No webhook triggers fired yet.";
+        return;
+      }
+      box.innerHTML = data.triggers.map(t => `
+        <div style="padding:6px 0; border-bottom:1px solid var(--border);">
+          <strong>${t.incident_id}</strong> &middot; ${t.event_type}<br/>
+          <span style="color:var(--muted)">${t.source} &middot; credit=${t.credit_pct_eligible.toFixed(1)}%</span>
+        </div>
+      `).join("");
+    }
+
+    function renderKPIs() {
+      const inc = incidents.find(i => i.incident_id === selectedId);
+      if (!inc) return;
+      document.getElementById("inc-title").textContent = `${inc.incident_id}: ${inc.title}`;
+      document.getElementById("inc-subtitle").textContent = `${inc.vendor_name} — ${inc.service_name} (${inc.region})`;
+      const analyzed = inc.achieved_uptime_pct !== null && inc.achieved_uptime_pct !== undefined;
+      document.getElementById("kpi-grid").innerHTML = `
+        <div class="kpi"><div class="label">Qualifying Downtime</div><div class="val">${analyzed ? inc.qualifying_downtime_minutes + ' min' : '—'}</div></div>
+        <div class="kpi"><div class="label">Achieved Uptime</div><div class="val">${analyzed ? inc.achieved_uptime_pct.toFixed(4) + '%' : '—'}</div></div>
+        <div class="kpi"><div class="label">SLA Status</div><div class="val">${analyzed ? (inc.exclusions_blocking ? 'Blocked' : (inc.sla_breached ? 'Breached' : 'Met')) : 'Pending'}</div></div>
+        <div class="kpi"><div class="label">Eligible Credit</div><div class="val">${analyzed ? inc.credit_pct_eligible.toFixed(1) + '%' : '—'}</div></div>
+      `;
+    }
+
+    async function selectIncident(id) {
+      selectedId = id;
+      renderKPIs();
+      await refreshIncidents();
+      await loadActiveTab();
+    }
+
+    async function switchTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll(".tab").forEach(btn => btn.classList.toggle("active", btn.dataset.tab === tab));
+      await loadActiveTab();
+    }
+
+    async function loadActiveTab() {
+      if (!selectedId) return;
+      const container = document.getElementById("tab-content");
+      if (activeTab === "events") {
+        const data = await api(`/api/incidents/${selectedId}/events`);
+        container.innerHTML = `
+          <div style="margin-bottom:8px; font-size:12px; color:var(--muted);">Showing ${data.count} normalized UTC events from Hive Warehouse:</div>
+          <div style="max-height:480px; overflow-y:auto; background:var(--panel-2); border:1px solid var(--border); border-radius:8px;">
+            <table>
+              <thead><tr><th>ID</th><th>Source</th><th>Tier</th><th>UTC Time</th><th>Author</th><th>Content</th></tr></thead>
+              <tbody>
+                ${data.events.map(e => `<tr>
+                  <td><code>${e.event_id}</code></td>
+                  <td>${e.source_type}</td>
+                  <td>T${e.trust_tier}</td>
+                  <td style="white-space:nowrap">${e.timestamp_utc.replace('T',' ').replace('+00:00','Z')}</td>
+                  <td>${e.author}</td>
+                  <td>${e.content}</td>
+                </tr>`).join("")}
+              </tbody>
+            </table>
+          </div>
+        `;
+        return;
+      }
+
+      try {
+        const data = await api(`/api/incidents/${selectedId}/reports/${activeTab}`);
+        container.innerHTML = `<pre class="report">${data.markdown.replace(/</g, "&lt;")}</pre>`;
+      } catch (err) {
+        container.innerHTML = `<pre class="report">${err.message}</pre>`;
+      }
+    }
+
+    async function runAnalysis() {
+      if (!selectedId) return;
+      const provider = document.getElementById("provider-select").value;
+      document.getElementById("tab-content").innerHTML = `<pre class="report">Running analysis for ${selectedId} via provider=${provider}...</pre>`;
+      try {
+        await api(`/api/incidents/${selectedId}/analyze`, {
+          method: "POST",
+          body: JSON.stringify({ provider }),
+        });
+        await refreshHealth();
+        await refreshIncidents();
+        await refreshRollup();
+        await loadActiveTab();
+      } catch (err) {
+        document.getElementById("tab-content").innerHTML = `<pre class="report">Error: ${err.message}</pre>`;
+      }
+    }
+
+    async function seedSampleData() {
+      await api("/api/seed", { method: "POST" });
+      await refreshHealth();
+      await refreshIncidents();
+      await refreshRollup();
+    }
+
+    async function simulateWebhook() {
+      const target = selectedId || (incidents[0] && incidents[0].incident_id);
+      if (!target) {
+        alert("Load sample data first!");
+        return;
+      }
+      await api("/api/triggers/webhook", {
+        method: "POST",
+        body: JSON.stringify({
+          source: "pagerduty_webhook",
+          event_type: "incident.resolved",
+          incident_id: target,
+          provider: document.getElementById("provider-select").value,
+        }),
+      });
+      await refreshIncidents();
+      await refreshRollup();
+      await refreshTriggers();
+      await loadActiveTab();
+    }
+
+    (async function init() {
+      await refreshHealth();
+      await refreshIncidents();
+      await refreshRollup();
+      await refreshTriggers();
+    })();
+  </script>
+</body>
+</html>
