@@ -32,5 +32,12 @@ jobs:
           PYTHONPATH: projects/sla-analyzer/src
         run: python projects/sla-analyzer/evals/run_evals.py --provider mock
 
+      - name: Smoke-test Hive-style lakehouse load & DB-backed analysis
+        env:
+          PYTHONPATH: projects/sla-analyzer/src
+        run: |
+          python -m sla_analyzer.db_cli load --sample-root projects/sla-analyzer/sample_data --lakehouse /tmp/ci-lakehouse
+          python -m sla_analyzer.db_cli analyze-all --lakehouse /tmp/ci-lakehouse
+
       - name: Verify Golden Path project scaffolder
         run: python scripts/scaffold_project.py --name ci-smoke-app --dest-root /tmp/ci-projects

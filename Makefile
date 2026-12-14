@@ -1,6 +1,6 @@
 PYTHON ?= python3
 
-.PHONY: help test eval run-sla run-sla-all new-project clean
+.PHONY: help test eval run-sla run-sla-all db-load db-analyze db-inspect new-project clean
 
 help:
 	@echo "Software Factory Commands:"
@@ -8,8 +8,11 @@ help:
 	@echo "  make eval                     - Run Golden AI Evaluation Scorecard (mock)"
 	@echo "  make run-sla                  - Run sla-analyzer on Scenario 1 (INC-2026-1208)"
 	@echo "  make run-sla-all              - Run sla-analyzer across all 3 mock scenarios"
+	@echo "  make db-load                  - Load all 3 mock outages into Hive-style lakehouse DB"
+	@echo "  make db-analyze               - Run SLA analysis FROM DB across all incidents + rollup"
+	@echo "  make db-inspect               - Print Hive partition directory tree"
 	@echo "  make new-project NAME=my-app  - Scaffold a new project under projects/<NAME>/"
-	@echo "  make clean                    - Remove generated output/ and __pycache__/"
+	@echo "  make clean                    - Remove generated output/, lakehouse/, and __pycache__/"
 
 test:
 	PYTHONPATH=projects/sla-analyzer/src $(PYTHON) -m unittest discover -s projects/sla-analyzer/tests -v
@@ -24,6 +27,18 @@ run-sla:
 
 run-sla-all:
 	$(MAKE) -C projects/sla-analyzer run-all
+
+db-load:
+	PYTHONPATH=projects/sla-analyzer/src $(PYTHON) -m sla_analyzer.db_cli load \
+		--sample-root projects/sla-analyzer/sample_data \
+		--lakehouse projects/sla-analyzer/lakehouse
+
+db-analyze:
+	PYTHONPATH=projects/sla-analyzer/src $(PYTHON) -m sla_analyzer.db_cli analyze-all \
+		--lakehouse projects/sla-analyzer/lakehouse
+
+db-inspect:
+	@find projects/sla-analyzer/lakehouse -maxdepth 6 | sort
 
 new-project:
 	@if [ -z "$(NAME)" ]; then \
